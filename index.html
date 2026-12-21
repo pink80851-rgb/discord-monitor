@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discord 私服成長觀測站</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 24px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 16px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 22px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .card h3 {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .card strong {
+      font-size: 28px;
+    }
+
+    .chart-box {
+      margin-top: 24px;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    canvas {
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Discord 私服成長觀測站</h1>
+  <p>觀察私服開服前的 Discord 社群成長趨勢</p>
+</header>
+
+<main>
+
+  <h2>都市亂戰online</h2>
+
+  <div class="cards">
+    <div class="card">
+      <h3>目前人數</h3>
+      <strong id="current">--</strong>
+    </div>
+
+    <div class="card">
+      <h3>首次紀錄</h3>
+      <strong id="first">--</strong>
+    </div>
+
+    <div class="card">
+      <h3>累計增加</h3>
+      <strong id="growth">--</strong>
+    </div>
+
+    <div class="card">
+      <h3>累計成長率</h3>
+      <strong id="percent">--</strong>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <h2>Discord 人數歷史走勢</h2>
+    <canvas id="growthChart"></canvas>
+  </div>
+
+  <p id="updated"></p>
+
+</main>
+
+<script>
+async function loadHistory() {
+  try {
+    const response = await fetch(
+      "./data/history/1576909216478793830.json"
+    );
+
+    if (!response.ok) {
+      throw new Error("無法取得歷史資料");
+    }
+
+    const history = await response.json();
+
+    if (!history.length) {
+      throw new Error("尚無歷史紀錄");
+    }
+
+    const first = history[0];
+    const latest = history[history.length - 1];
+
+    const growth = latest.members - first.members
