@@ -1,127 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Discord 私服成長觀測站</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <style>
-    body {
-      margin: 0;
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      background: #1e293b;
-      padding: 24px;
-      text-align: center;
-    }
-
-    main {
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 16px;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: #1e293b;
-      padding: 22px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .card h3 {
-      color: #94a3b8;
-      font-size: 14px;
-    }
-
-    .card strong {
-      font-size: 28px;
-    }
-
-    .chart-box {
-      margin-top: 24px;
-      background: #1e293b;
-      padding: 20px;
-      border-radius: 12px;
-    }
-
-    canvas {
-      width: 100%;
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discord 私服成長觀測站</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172338;--line:#30415c;--text:#eaf1fa;--muted:#a6b7cd;--blue:#62b7ff;--green:#57d7a0;--red:#ff858e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}header{padding:25px 20px 17px;border-bottom:1px solid var(--line)}.wrap{max-width:1320px;margin:auto}h1{font-size:24px;margin:0 0 6px}header p{color:var(--muted);margin:0;font-size:14px}main{padding:20px}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}.filters{display:flex;flex-wrap:wrap;gap:7px}.filters button,.refresh{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}.filters button[aria-pressed=true]{background:#1c4e7a;border-color:var(--blue)}button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.summary{font-size:13px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.card-head{display:flex;align-items:start;justify-content:space-between;gap:8px}.card h2{font-size:17px;margin:0;overflow-wrap:anywhere}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:3px 6px;white-space:nowrap}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.metric strong{font-size:21px;font-variant-numeric:tabular-nums}.metric.primary strong{font-size:29px}.positive{color:var(--green)}.negative{color:var(--red)}.flat{color:var(--text)}.chart-title{color:var(--muted);font-size:12px;margin-bottom:7px}.chart{height:125px;position:relative}.chart canvas{width:100%!important;height:100%!important}.footer{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;font-size:12px;color:var(--muted)}.footer a{color:var(--blue);text-decoration:none}.message{padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}.hint{color:var(--muted);font-size:12px;margin-top:22px}@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:21px}.card{padding:15px}}
+</style>
 </head>
-
 <body>
-
-<header>
-  <h1>Discord 私服成長觀測站</h1>
-  <p>觀察私服開服前的 Discord 社群成長趨勢</p>
-</header>
-
-<main>
-
-  <h2>都市亂戰online</h2>
-
-  <div class="cards">
-    <div class="card">
-      <h3>目前人數</h3>
-      <strong id="current">--</strong>
-    </div>
-
-    <div class="card">
-      <h3>首次紀錄</h3>
-      <strong id="first">--</strong>
-    </div>
-
-    <div class="card">
-      <h3>累計增加</h3>
-      <strong id="growth">--</strong>
-    </div>
-
-    <div class="card">
-      <h3>累計成長率</h3>
-      <strong id="percent">--</strong>
-    </div>
-  </div>
-
-  <div class="chart-box">
-    <h2>Discord 人數歷史走勢</h2>
-    <canvas id="growthChart"></canvas>
-  </div>
-
-  <p id="updated"></p>
-
+<header><div class="wrap"><h1>Discord 私服成長觀測站</h1><p>開服前社群成長追蹤 · 依 GitHub 歷史紀錄更新</p></div></header>
+<main class="wrap">
+<div class="toolbar"><nav id="filters" class="filters" aria-label="遊戲分類"></nav><div><span id="summary" class="summary" aria-live="polite">讀取中…</span> <button class="refresh" id="refresh" type="button">重新整理</button></div></div>
+<div id="grid" class="grid" aria-live="polite"><div class="message">正在讀取監控清單…</div></div>
+<p class="hint">成員數為 Discord 邀請 API 提供的近似值；「與上次相比」指前後兩筆成功紀錄之差。網站僅顯示已收集的歷史，不會自行呼叫 Discord API。</p>
 </main>
-
 <script>
-async function loadHistory() {
-  try {
-    const response = await fetch(
-      "./data/history/1576909216478793830.json"
-    );
-
-    if (!response.ok) {
-      throw new Error("無法取得歷史資料");
-    }
-
-    const history = await response.json();
-
-    if (!history.length) {
-      throw new Error("尚無歷史紀錄");
-    }
-
-    const first = history[0];
-    const latest = history[history.length - 1];
-
-    const growth = latest.members - first.members
+const ROOT = './';
+const GAME_NAMES = {ran:'亂 Online',maple:'楓之谷',maplestory:'楓之谷',seal:'希望',ro:'RO'};
+const grid = document.getElementById('grid');
+const filters = document.getElementById('filters');
+const summary = document.getElementById('summary');
+const charts = [];
+let entries = [], selected = 'all';
+const fmt = n => Number(n).toLocaleString('zh-TW');
+const signed = n => (n > 0 ? '+' : '') + fmt(n);
+const trendClass = n => n > 0 ? 'positive' : n < 0 ? 'negative' : 'flat';
+const label = code => GAME_NAMES[code] || code || '未分類';
+function clearCharts(){charts.forEach(c=>c.destroy());charts.length=0;}
+function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;}
+function metric(title,value,extra=''){const d=el('div','metric '+extra);d.append(el('span','',title),el('strong','',value));return d;}
+function showMessage(text){clearCharts();grid.replaceChildren(el('div','message',text));}
+function drawFilters(){filters.replaceChildren();const categories=['all',...new Set(entries.map(e=>e.server.game||'other'))];if(!categories.includes(selected))selected='all';categories.forEach(code=>{const b=el('button','',code==='all'?'全部':label(code));b.type='button';b.setAttribute('aria-pressed',String(selected===code));b.addEventListener('click',()=>{selected=code;drawFilters();render();});filters.append(b);});}
+function render(){clearCharts();grid.replaceChildren();const shown=entries.filter(e=>selected==='all'||(e.server.game||'other')===selected);summary.textContent=`顯示 ${shown.length} 個社群 / 共 ${entries.length} 個`;
+if(!shown.length){showMessage('此分類目前沒有監控中的 Discord。');return;}
+shown.forEach(({server,history,error})=>{
+ const card=el('article','card');const head=el('div','card-head');head.append(el('h2','',server.name||server.guild_id),el('span','tag',label(server.game)));card.append(head);
+ if(error||!history.length){card.append(el('p','summary',error||'尚無歷史資料，等待第一次收集。'));grid.append(card);return;}
+ const first=history[0],last=history[history.length-1],previous=history.length>1?history[history.length-2]:null;
+ const delta=previous?last.members-previous.members:null, growth=last.members-first.members;
+ const pct=first.members>0?(growth/first.members*100):null;
+ const box=el('div','metrics');box.append(metric('目前人數',fmt(last.members),'primary'),metric('與上次相比',delta===null?'尚無比較':signed(delta),delta===null?'':trendClass(delta)),metric('監控開始人數',fmt(first.members)),metric('累計增加',signed(growth),trendClass(growth)),metric('成長幅度',pct===null?'無法計算':(pct>0?'+':'')+pct.toFixed(2)+'%',pct===null?'':trendClass(pct)));card.append(box);
+ card.append(el('div','chart-title','歷史人數曲線'));const chartBox=el('div','chart');const canvas=el('canvas');canvas.setAttribute('aria-label',`${server.name} 歷史人數曲線`);canvas.setAttribute('role','img');chartBox.append(canvas);card.append(chartBox);
+ const foot=el('div','footer');foot.append(el('span','',`最後紀錄：${new Date(last.timestamp).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}`));if(server.invite_code){const a=el('a','','Discord 邀請');a.href='https://discord.gg/'+encodeURIComponent(server.invite_code);a.target='_blank';a.rel='noopener noreferrer';foot.append(a);}card.append(foot);grid.append(card);
+ if(window.Chart){const chart=new Chart(canvas,{type:'line',data:{labels:history.map(x=>new Date(x.timestamp).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})),datasets:[{data:history.map(x=>x.members),borderColor:'#62b7ff',backgroundColor:'rgba(98,183,255,.12)',fill:true,tension:.2,pointRadius:history.length<=10?3:0,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{color:'#a6b7cd',maxTicksLimit:4,maxRotation:0},grid:{display:false}},y:{ticks:{color:'#a6b7cd',precision:0,maxTicksLimit:4},grid:{color:'rgba(166,183,205,.13)'},beginAtZero:false}}}});charts.push(chart);}else{chartBox.replaceChildren(el('p','summary','圖表元件無法載入，請確認網路連線。'));}
+ });}
+async function load(){summary.textContent='讀取中…';showMessage('正在讀取監控資料…');try{
+ const response=await fetch(ROOT+'servers.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error(`servers.json HTTP ${response.status}`);
+ const servers=await response.json();if(!Array.isArray(servers))throw Error('servers.json 必須是陣列');
+ const active=servers.filter(s=>s&&s.enabled===true&&s.status==='prelaunch'&&/^\d+$/.test(String(s.guild_id||'')));
+ entries=await Promise.all(active.map(async server=>{try{const res=await fetch(`${ROOT}data/history/${encodeURIComponent(server.guild_id)}.json?t=${Date.now()}`,{cache:'no-store'});if(res.status===404)return{server,history:[],error:'尚無歷史紀錄，等待收集。'};if(!res.ok)throw Error(`HTTP ${res.status}`);const raw=await res.json();if(!Array.isArray(raw))throw Error('歷史格式錯誤');const history=raw.filter(x=>x&&Number.isFinite(x.members)&&x.members>=0&&typeof x.timestamp==='string'&&!Number.isNaN(Date.parse(x.timestamp))).sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp));return{server,history};}catch(e){return{server,history:[],error:'讀取歷史失敗：'+e.message};}}));
+ drawFilters();render();
+ }catch(e){summary.textContent='讀取失敗';showMessage('無法載入監控清單：'+e.message);}}
+document.getElementById('refresh').addEventListener('click',load);
+load();
+</script>
+</body>
+</html>
