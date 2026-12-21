@@ -28,7 +28,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
+      - name: Sync latest repository
+        run: git pull --ff-only origin main
+        
       - name: Collect Discord Data
         run: python collect.py
 
@@ -43,6 +45,5 @@ jobs:
             echo "No new history data"
           else
             git commit -m "Update Discord member history"
-            git pull --rebase origin main
             git push origin HEAD:main
           fi
