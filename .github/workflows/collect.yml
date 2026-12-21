@@ -4,7 +4,15 @@ name: Discord Monitor
   schedule:
     - cron: '0 1 * * *'
     - cron: '0 11 * * *'
+
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-monitor-history
+  cancel-in-progress: false
 
 jobs:
   collect:
@@ -13,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -21,3 +31,18 @@ jobs:
 
       - name: Collect Discord Data
         run: python collect.py
+
+      - name: Save history to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/history/
+
+          if git diff --cached --quiet; then
+            echo "No new history data"
+          else
+            git commit -m "Update Discord member history"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
