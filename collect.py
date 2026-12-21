@@ -44,18 +44,16 @@ for server in servers:
             continue
 
         members = data.get("approximate_member_count")
-        online = data.get("approximate_presence_count")
 
-        if not isinstance(members, int) or not isinstance(online, int):
-            print(f"ERROR: {server['name']} Missing member counts")
+        if not isinstance(members, int) or members < 0:
+            print(f"ERROR: {server['name']} Missing member count")
             continue
 
         timestamp = datetime.now(timezone.utc).isoformat()
 
         record = {
             "timestamp": timestamp,
-            "members": members,
-            "online": online
+            "members": members
         }
 
         history_file = HISTORY_DIR / f"{guild_id}.json"
