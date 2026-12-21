@@ -1,7 +1,10 @@
 name: Discord Monitor
 
-on:
+'on':
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   collect:
